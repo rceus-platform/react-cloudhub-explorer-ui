@@ -22,6 +22,7 @@ export interface Account {
 
 export interface AuthContextType {
   isUnlocked: boolean;
+  isCheckingAuth: boolean;
   token: string | null;
   unlock: (passcode: string) => Promise<boolean>;
   login: (username: string, passcode: string) => Promise<boolean>;
@@ -30,6 +31,7 @@ export interface AuthContextType {
   isLoadingAccounts: boolean;
   refreshAccounts: () => Promise<void>;
   logoutAccount: (id: number) => Promise<void>;
+  googleLogin: () => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);

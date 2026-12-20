@@ -103,7 +103,7 @@ export function useFiles(folderId: string) {
                 (f) =>
                     f.type === "file" &&
                     (!f.updated_at || f.is_generating) &&
-                    /\.(mp4|mkv|mov|avi|wmv|flv|webm|jpg|jpeg|png|webp|heic|gif|bmp)$/i.test(
+                    /\.(mp4|mkv|mov|avi|wmv|flv|webm|jpg|jpeg|jfif|png|webp|heic|gif|bmp)$/i.test(
                         f.name,
                     ),
             );

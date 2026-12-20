@@ -96,4 +96,26 @@ describe("PasscodeOverlay Component", () => {
 
         expect(mockOnLogin).toHaveBeenCalledWith("admin", "password123");
     });
+
+    it("renders and handles Google Sign In button when onGoogleLogin is provided", () => {
+        const mockOnGoogleLogin = vi.fn();
+        render(
+            <PasscodeOverlay
+                onVerify={mockOnVerify}
+                onLogin={mockOnLogin}
+                onGoogleLogin={mockOnGoogleLogin}
+            />
+        );
+
+        const googleBtn = screen.getByRole("button", { name: /Sign in with Google/i });
+        expect(googleBtn).toBeDefined();
+
+        fireEvent.click(googleBtn);
+        expect(mockOnGoogleLogin).toHaveBeenCalledOnce();
+    });
+
+    it("does not render Google button when onGoogleLogin is omitted", () => {
+        render(<PasscodeOverlay onVerify={mockOnVerify} onLogin={mockOnLogin} />);
+        expect(screen.queryByRole("button", { name: /Sign in with Google/i })).toBeNull();
+    });
 });

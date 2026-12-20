@@ -58,7 +58,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         }
     };
 
-    const isImage = fileName.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/i);
+    const isImage = fileName.toLowerCase().match(/\.(jpg|jpeg|jfif|png|gif|webp|heic|bmp)$/i);
 
     if (isImage) {
         return (

@@ -5,6 +5,7 @@
  * - Provide global authentication and account management state
  * - Handle site unlocking via passcode verification
  * - Manage and refresh linked cloud storage accounts
+ * - Check backend auth configuration on startup
  *
  * Boundaries:
  * - Does not handle raw API calls (delegated to apiClient)
@@ -23,6 +24,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isUnlocked, setIsUnlocked] = useState(() => {
     return sessionStorage.getItem('site_unlocked') === 'true';
   });
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [token, setToken] = useState<string | null>(() => {
     return localStorage.getItem('access_token');
   });
@@ -60,6 +62,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw err;
     }
   };
+
+  // Check backend auth configuration on startup
+  useEffect(() => {
+    const checkAuthStatus = async () => {
+      try {
+        const baseUrl = import.meta.env.VITE_API_BASE_URL;
+        const response = await fetch(`${baseUrl}/auth/status`);
+        const data = await response.json();
+
+        if (!data.require_auth) {
+          setIsUnlocked(true);
+          sessionStorage.setItem('site_unlocked', 'true');
+        } else {
+          const savedToken = localStorage.getItem('access_token');
+          if (!savedToken) {
+            setIsUnlocked(false);
+            sessionStorage.removeItem('site_unlocked');
+          }
+        }
+      } catch (err) {
+        console.error('Failed to check auth status:', err);
+        // On error, default to requiring auth (safe fallback)
+      } finally {
+        setIsCheckingAuth(false);
+      }
+    };
+
+    checkAuthStatus();
+  }, []);
 
   useEffect(() => {
     if (isUnlocked) {
@@ -121,9 +152,42 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  // Listen for Google login success message from OAuth popup
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === 'google-auth-success' && event.data.token) {
+        const receivedToken = event.data.token;
+        localStorage.setItem('access_token', receivedToken);
+        setToken(receivedToken);
+        setIsUnlocked(true);
+        setError(null);
+        sessionStorage.setItem('site_unlocked', 'true');
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
+  const googleLogin = async () => {
+    try {
+      const baseUrl = import.meta.env.VITE_API_BASE_URL;
+      const response = await fetch(`${baseUrl}/auth/google/login`);
+      if (!response.ok) {
+        throw new Error('Failed to start Google login');
+      }
+      const data = await response.json();
+      window.open(data.auth_url, '_blank', 'width=500,height=600');
+    } catch (err) {
+      console.error('Failed to start Google login:', err);
+      setError('Failed to initiate Google Sign-In.');
+    }
+  };
+
   return (
     <AuthContext.Provider value={{
       isUnlocked,
+      isCheckingAuth,
       token,
       unlock,
       login,
@@ -131,9 +195,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       connectedAccounts,
       isLoadingAccounts,
       refreshAccounts,
-      logoutAccount
+      logoutAccount,
+      googleLogin,
     }}>
       {children}
     </AuthContext.Provider>
   );
 };
+

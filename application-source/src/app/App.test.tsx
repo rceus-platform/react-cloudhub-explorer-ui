@@ -4,6 +4,7 @@
  * Responsibilities:
  * - Verify that the PasscodeOverlay is shown when the site is locked
  * - Validate that the main application routes are accessible when unlocked
+ * - Verify loading state during auth status check
  *
  * Boundaries:
  * - Does not test individual page contents or feature logic
@@ -35,10 +36,34 @@ describe("App Component", () => {
         vi.clearAllMocks();
     });
 
+    it("renders nothing while checking auth status", () => {
+        (useAuth as Mock).mockReturnValue({
+            isUnlocked: false,
+            isCheckingAuth: true,
+            unlock: vi.fn(),
+            login: vi.fn(),
+            googleLogin: vi.fn(),
+            error: null,
+        });
+
+        const { container } = render(
+            <MemoryRouter>
+                <App />
+            </MemoryRouter>
+        );
+
+        expect(container.innerHTML).toBe("");
+        expect(screen.queryByTestId("passcode-overlay")).toBeNull();
+        expect(screen.queryByTestId("home-page")).toBeNull();
+    });
+
     it("renders PasscodeOverlay when not unlocked", () => {
         (useAuth as Mock).mockReturnValue({
             isUnlocked: false,
+            isCheckingAuth: false,
             unlock: vi.fn(),
+            login: vi.fn(),
+            googleLogin: vi.fn(),
             error: null,
         });
 
@@ -55,7 +80,10 @@ describe("App Component", () => {
     it("renders Home page when unlocked and on root path", () => {
         (useAuth as Mock).mockReturnValue({
             isUnlocked: true,
+            isCheckingAuth: false,
             unlock: vi.fn(),
+            login: vi.fn(),
+            googleLogin: vi.fn(),
             error: null,
         });
 
@@ -69,3 +97,4 @@ describe("App Component", () => {
         expect(screen.queryByTestId("passcode-overlay")).toBeNull();
     });
 });
+

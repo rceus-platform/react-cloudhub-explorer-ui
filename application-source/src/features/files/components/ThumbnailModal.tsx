@@ -34,7 +34,7 @@ export const ThumbnailModal: React.FC<ThumbnailModalProps> = ({
     file, provider, fileId, isOpen, initialTimestamp, onClose, onUpdate
 }) => {
     const { token } = useAuth();
-    const isImage = /\.(jpg|jpeg|png|webp|heic|gif|bmp)$/i.test(file.name || "");
+    const isImage = /\.(jpg|jpeg|jfif|png|webp|heic|gif|bmp)$/i.test(file.name || "");
     const [mode, setMode] = useState<"capture" | "upload">(isImage ? "upload" : "capture");
     const [timestamp, setTimestamp] = useState(initialTimestamp || 60);
     const [loading, setLoading] = useState(false);

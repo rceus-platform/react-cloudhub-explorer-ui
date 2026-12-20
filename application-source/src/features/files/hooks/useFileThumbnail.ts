@@ -29,7 +29,7 @@ export const useFileThumbnail = (file: FileItem) => {
 
     const { token } = useAuth();
     const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
-    const isImage = /\.(jpg|jpeg|png|webp|heic|gif|bmp)$/i.test(file.name);
+    const isImage = /\.(jpg|jpeg|jfif|png|webp|heic|gif|bmp)$/i.test(file.name);
     const isVideo = /\.(mp4|mkv|mov|avi|wmv|flv|webm)$/i.test(file.name);
 
     // Backend now handles background triggers and placeholders automatically.

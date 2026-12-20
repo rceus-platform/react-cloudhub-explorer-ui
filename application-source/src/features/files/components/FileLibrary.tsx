@@ -148,10 +148,10 @@ export const FileLibrary: React.FC = () => {
 
             if (!fileId) return;
 
-            const isImage = /\.(jpg|jpeg|png|webp|heic|gif|bmp)$/i.test(file.name);
+            const isImage = /\.(jpg|jpeg|jfif|png|webp|heic|gif|bmp)$/i.test(file.name);
             if (isImage) {
                 const imageItems = sortedFiles
-                    .filter((item) => item.type === "file" && /\.(jpg|jpeg|png|webp|heic|gif|bmp)$/i.test(item.name))
+                    .filter((item) => item.type === "file" && /\.(jpg|jpeg|jfif|png|webp|heic|gif|bmp)$/i.test(item.name))
                     .map((item) => {
                         if (item.ids["gdrive"]) {
                             return { id: item.ids["gdrive"], provider: "gdrive", name: item.name };
